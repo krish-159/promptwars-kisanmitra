@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KisanMitra - AI help for Bihar farmers</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f3f8ee;color:#1d2b1a}
+header{background:#2e7d32;color:#fff;padding:14px 16px}header h1{margin:0;font-size:22px}header p{margin:4px 0 0;font-size:13px;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips button{border:1px solid #2e7d32;background:#fff;color:#2e7d32;border-radius:16px;padding:7px 11px;font-size:13px}
+textarea{width:100%;min-height:90px;font-size:16px;padding:10px;border:1px solid #9bb88f;border-radius:8px}
+select,.go{font-size:16px;padding:10px;border-radius:8px;border:1px solid #9bb88f}
+.go{background:#2e7d32;color:#fff;border:0;width:100%;margin-top:8px;font-weight:600}
+.row{display:flex;gap:8px;margin-top:6px}.row select{flex:1}
+#out{background:#fff;border-radius:8px;padding:12px;margin-top:12px;white-space:pre-wrap;line-height:1.5;font-size:15px;border-left:5px solid #2e7d32}
+.tag{font-size:12px;color:#666;margin-top:6px}
+.warn{font-size:12px;color:#7a5a00;margin-top:10px}
+</style></head><body>
+<header><h1>&#127806; KisanMitra</h1><p>Simple AI advice for Bihar farmers: crop care, pests, water, seeds, mandi price</p></header>
+<main>
+<label>Ask your question (English or Hindi):</label>
+<textarea id="q" placeholder="e.g. My wheat leaves have yellow stripes. What to do? / गेहूं में पीला रतुआ है"></textarea>
+<div class="chips" id="chips"></div>
+<div class="row"><select id="crop"><option value="">Crop (optional)</option><option>Wheat</option><option>Rice (Paddy)</option><option>Maize</option><option>Potato</option><option>Lentil</option><option>Mustard</option><option>Vegetables</option></select>
+<select id="lang"><option value="en">Answer: English</option><option value="hi">Answer: Hindi</option></select></div>
+<button class="go" id="go">Get advice</button>
+<div id="out" hidden></div><div class="tag" id="tag"></div>
+<div class="warn">AI advice is general guidance. For serious crop loss, confirm with your local Krishi Vigyan Kendra (KVK) or Kisan Call Centre 1800-180-1551. Mandi prices: check eNAM / Agmarknet for today's rate.</div>
+</main>
+<script>
+var KB=[
+{k:["yellow rust","yellow stripe","rust","पीला","रतुआ","stripe"],c:"wheat",a:"Wheat yellow rust (yellow stripes on leaves):\n- Spray Propiconazole 25% EC, 1 ml per litre of water, at first sign. Repeat after 15 days if needed.\n- Avoid excess nitrogen. Do not irrigate heavily in cloudy, cool weather.\n- Next season use resistant varieties (e.g. HD 2967, DBW 187 - check with KVK)."},
+{k:["aphid","mahu","माहू","sticky"],c:"",a:"Aphids (mahu): small insects under leaves, sticky leaves.\n- Spray Neem oil 5 ml per litre, or Imidacloprid 17.8 SL 0.3 ml per litre.\n- Spray in the evening. Avoid spraying when crop is flowering (protects bees)."},
+{k:["blast","brown spot","rice disease","धान","झुलसा","blight"],c:"rice",a:"Rice blast / blight (diamond spots, burnt look):\n- Spray Tricyclazole 75% WP, 0.6 g per litre, at first spots.\n- Keep field drained of standing excess water, avoid too much urea.\n- Use certified seed treated with Carbendazim 2 g per kg."},
+{k:["stem borer","fall armyworm","army worm","maize pest","मक्का","इल्ली","whorl"],c:"maize",a:"Maize fall armyworm / stem borer (holes in leaves, sawdust in whorl):\n- Put dry sand or ash mix in the whorl early.\n- Spray Emamectin benzoate 5% SG, 0.4 g per litre, into the whorl, evening time.\n- Check field every 3 days in the first 6 weeks."},
+{k:["late blight","potato","आलू","पछेती"],c:"potato",a:"Potato late blight (dark patches on leaves, white mould in damp weather):\n- Spray Mancozeb 2.5 g per litre as prevention in foggy, cool weather.\n- If already spreading, use Cymoxanil+Mancozeb 3 g per litre.\n- Stop irrigation during heavy fog. Earth up plants properly."},
+{k:["water","irrigat","सिंचाई","पानी","when to water"],c:"",a:"Irrigation guide (Bihar):\n- Wheat: 4-5 irrigations: crown root (20-25 days), tillering (40-45), jointing (60-65), flowering (80-85), milk stage (100-105).\n- Rice: keep 2-5 cm water during tillering, drain 10 days before harvest.\n- Maize: water at knee-high, tasselling and grain filling. Never let it dry at flowering.\n- Potato: light irrigation every 8-10 days. Stop 10 days before digging."},
+{k:["seed","variety","बीज","किस्म","which seed"],c:"",a:"Seed choice:\n- Buy certified seed from Bihar State Seed Corporation or authorised dealers. Keep the bill and tag.\n- Wheat (Bihar): HD 2967, PBW 343, DBW 187, K 307 - sow 15 Nov to 5 Dec.\n- Rice: Rajendra Bhagwati, Swarna Sub1 (flood areas), Sabour Ardhjal (less water).\n- Maize: hybrids from ICAR/KVK; rabi sowing in Oct end to mid Nov.\n- Treat seed with fungicide before sowing."},
+{k:["price","mandi","msp","sell","rate","भाव","मंडी","बेच"],c:"",a:"Selling and price:\n- Wheat MSP is declared yearly by Government of India (check latest on pmkisan / agricoop.gov.in). Sell to PACS at MSP when possible.\n- Check today's mandi rate on eNAM (enam.gov.in) or Agmarknet before selling.\n- Compare 2-3 nearby mandis, keep grain dry (below 12% moisture) to get a better price.\n- Avoid distress sale right at harvest if you can store safely."},
+{k:["storage","store","godown","भंडारण","insect in grain","weevil"],c:"",a:"Grain storage:\n- Dry grain to 10-12% moisture. Use clean, dry bags or metal bin.\n- Mix dried neem leaves, keep bags on wooden planks off the floor.\n- For weevils: use hermetic (airtight) bags like PICS bags."},
+{k:["fertil","urea","dap","खाद","उर्वरक"],c:"",a:"Fertiliser basics:\n- Get soil test free at KVK or Soil Health Card.\n- Wheat approx: N 120, P 60, K 40 kg per hectare. Half N plus all P and K at sowing, rest N after first irrigation.\n- Do not over-use urea: it invites disease and pests."}
+];
+var SYS="You are KisanMitra, a friendly agriculture advisor for small farmers in Bihar, India (Gangetic plains, crops: wheat, rice, maize, potato, lentil, mustard, vegetables). Reply in very simple {L}. Give short practical steps, as a bullet list, max 120 words. Mention low-cost and organic options first, name chemicals with dose per litre only if common and safe, and advise contacting local KVK for serious problems. Do not invent prices; for mandi prices tell them to check eNAM/Agmarknet and give general selling tips. Farmer's question";
+var qs=["Wheat leaves have yellow stripes","When to water wheat?","Which rice seed for Bihar?","Potato leaves have black spots","Where to sell maize at good price?","गेहूं में माहू कीट"];
+var $=function(i){return document.getElementById(i)};
+qs.forEach(function(t){var b=document.createElement("button");b.textContent=t;b.onclick=function(){$("q").value=t;ask()};$("chips").appendChild(b)});
+function offline(q,crop){q=(q+" "+crop).toLowerCase();var best=null,bs=0;KB.forEach(function(e){var s=0;e.k.forEach(function(k){if(q.indexOf(k.toLowerCase())>-1)s+=2});if(e.c&&q.indexOf(e.c.split(" ")[0])>-1)s+=1;if(s>bs){bs=s;best=e}});
+return best?best.a:"I could not find an exact answer offline. Try words like: yellow rust, aphid, blast, irrigation, seed, price, storage, fertiliser. For serious problems call Kisan Call Centre 1800-180-1551."}
+function ask(){var q=$("q").value.trim();if(!q){$("q").focus();return}
+var crop=$("crop").value,lang=$("lang").value==="hi"?"Hindi (Devanagari)":"English";
+var out=$("out");out.hidden=false;out.textContent="Thinking...";$("tag").textContent="";$("go").disabled=true;
+var p=SYS.replace("{L}",lang)+(crop?" (crop: "+crop+")":"")+": "+q;
+var ctl=new AbortController();var t=setTimeout(function(){ctl.abort()},20000);
+fetch("https://text.pollinations.ai/"+encodeURIComponent(p)+"?model=openai",{signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){clearTimeout(t);if(!x||x.length<10)throw 0;out.textContent=x;$("tag").textContent="Source: live AI (Pollinations)"}).catch(function(){out.textContent=offline(q,crop);$("tag").textContent="Offline mode: built-in Bihar crop guide (no internet or AI busy)"}).then(function(){$("go").disabled=false})}
+$("go").onclick=ask;
+</script></body></html>
