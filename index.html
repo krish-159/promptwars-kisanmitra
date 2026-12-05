@@ -15,9 +15,15 @@ select,.go{font-size:16px;padding:10px;border-radius:8px;border:1px solid #9bb88
 #out{background:#fff;border-radius:8px;padding:12px;margin-top:12px;white-space:pre-wrap;line-height:1.5;font-size:15px;border-left:5px solid #2e7d32}
 .tag{font-size:12px;color:#666;margin-top:6px}
 .warn{font-size:12px;color:#7a5a00;margin-top:10px}
+#wx{background:#fff;border-radius:8px;padding:12px;margin:10px 0;border-left:5px solid #1976d2;font-size:15px;line-height:1.5}
+#wx b{color:#0d47a1}.adv{margin-top:6px;padding:8px;background:#e8f1fb;border-radius:6px}
+@media(min-width:700px){main{max-width:760px;padding:20px}header{padding:20px 30px}}
 </style></head><body>
 <header><h1>&#127806; KisanMitra</h1><p>Simple AI advice for Bihar farmers: crop care, pests, water, seeds, mandi price</p></header>
 <main>
+<div id="wx"><b>&#9728; Today's weather &amp; farm advisory</b>
+<div class="row"><select id="dist"><option value="25.61|85.14">Patna</option><option value="24.80|85.00">Gaya</option><option value="26.12|85.39">Muzaffarpur</option><option value="25.24|86.97">Bhagalpur</option><option value="26.15|85.90">Darbhanga</option><option value="25.78|87.47">Purnia</option><option value="25.56|84.66">Arrah (Bhojpur)</option><option value="25.42|86.13">Begusarai</option><option value="25.86|85.78">Samastipur</option><option value="25.69|85.21">Vaishali (Hajipur)</option><option value="25.20|85.52">Nalanda (Bihar Sharif)</option><option value="25.78|84.73">Saran (Chapra)</option><option value="25.57|83.98">Buxar</option><option value="25.54|87.57">Katihar</option><option value="26.59|85.49">Sitamarhi</option><option value="26.35|86.07">Madhubani</option><option value="26.65|84.92">Champaran (Motihari)</option><option value="26.22|84.36">Siwan</option><option value="26.47|84.44">Gopalganj</option><option value="25.88|86.60">Saharsa</option><option value="25.38|86.47">Munger</option><option value="24.75|84.37">Aurangabad</option><option value="24.95|84.03">Rohtas (Sasaram)</option><option value="26.10|87.95">Kishanganj</option></select><button class="chipb" id="gpsb" style="border:1px solid #1976d2;background:#fff;color:#1976d2;border-radius:8px;padding:8px">&#128205; My location</button></div>
+<div id="wxo">Loading weather...</div></div>
 <label>Ask your question (English or Hindi):</label>
 <textarea id="q" placeholder="e.g. My wheat leaves have yellow stripes. What to do? / गेहूं में पीला रतुआ है"></textarea>
 <div class="chips" id="chips"></div>
@@ -49,8 +55,27 @@ return best?best.a:"I could not find an exact answer offline. Try words like: ye
 function ask(){var q=$("q").value.trim();if(!q){$("q").focus();return}
 var crop=$("crop").value,lang=$("lang").value==="hi"?"Hindi (Devanagari)":"English";
 var out=$("out");out.hidden=false;out.textContent="Thinking...";$("tag").textContent="";$("go").disabled=true;
-var p=SYS.replace("{L}",lang)+(crop?" (crop: "+crop+")":"")+": "+q;
+var p=SYS.replace("{L}",lang)+(window.WXCTX?" "+window.WXCTX+" Use it if relevant.":"")+(crop?" (crop: "+crop+")":"")+": "+q;
 var ctl=new AbortController();var t=setTimeout(function(){ctl.abort()},20000);
 fetch("https://text.pollinations.ai/"+encodeURIComponent(p)+"?model=openai",{signal:ctl.signal}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(x){clearTimeout(t);if(!x||x.length<10)throw 0;out.textContent=x;$("tag").textContent="Source: live AI (Pollinations)"}).catch(function(){out.textContent=offline(q,crop);$("tag").textContent="Offline mode: built-in Bihar crop guide (no internet or AI busy)"}).then(function(){$("go").disabled=false})}
 $("go").onclick=ask;
+
+function wx(lat,lon){var o=document.getElementById("wxo");o.textContent="Loading weather...";
+fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m&daily=precipitation_probability_max,precipitation_sum,temperature_2m_max,temperature_2m_min&timezone=Asia%2FKolkata&forecast_days=3")
+.then(function(r){return r.json()}).then(function(d){var c=d.current,y=d.daily;var rp=y.precipitation_probability_max[0],rm=y.precipitation_sum[0],rp2=y.precipitation_probability_max[1];
+var a=[];
+if(rp>=50||rm>=5)a.push("Rain likely today: skip irrigation and do not spray pesticide or fertiliser (it will wash off).");
+else if(rp2>=60)a.push("Rain likely tomorrow: delay irrigation and spraying by a day.");
+else a.push("Dry spell: irrigate if soil is dry at 5 cm depth. Best time is early morning or evening.");
+if(c.relative_humidity_2m>=80&&y.temperature_2m_min[0]<=20)a.push("High humidity with cool nights: fungal risk (rust, blight, mildew). Scout leaves daily; spray preventive fungicide only if spots appear.");
+else if(c.relative_humidity_2m>=85)a.push("Very humid: watch for fungal disease and pests.");
+if(y.temperature_2m_min[0]<=8)a.push("Cold night: frost risk for potato, vegetables. Light irrigation in the evening helps.");
+if(y.temperature_2m_max[0]>=36)a.push("Hot day: irrigate in early morning, mulch to save water.");
+if(c.wind_speed_10m>=20)a.push("Windy: avoid spraying, spray drifts.");
+o.innerHTML="Now: <b>"+Math.round(c.temperature_2m)+"&deg;C</b>, humidity <b>"+c.relative_humidity_2m+"%</b>, wind "+Math.round(c.wind_speed_10m)+" km/h<br>Today: "+Math.round(y.temperature_2m_min[0])+"-"+Math.round(y.temperature_2m_max[0])+"&deg;C, rain chance <b>"+rp+"%</b> ("+rm+" mm). Tomorrow rain chance "+rp2+"%<div class='adv'>"+a.join("<br>")+"</div>Live data: Open-Meteo";
+window.WXCTX="Current weather at farmer's location: "+Math.round(c.temperature_2m)+"C, humidity "+c.relative_humidity_2m+"%, rain chance today "+rp+"%.";
+}).catch(function(){o.textContent="Weather unavailable (no internet). Advice below still works offline."})}
+$("dist").onchange=function(){var v=this.value.split("|");wx(v[0],v[1])};
+$("gpsb").onclick=function(){if(!navigator.geolocation){return}$("wxo").textContent="Getting location...";navigator.geolocation.getCurrentPosition(function(p){wx(p.coords.latitude,p.coords.longitude)},function(){$("wxo").textContent="Location blocked. Pick your district above."},{timeout:10000})};
+$("dist").onchange.call($("dist"));
 </script></body></html>
