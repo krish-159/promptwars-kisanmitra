@@ -1,3 +1,8 @@
-# KisanMitra
-AI crop advisor for Bihar farmers (PromptWars x Quad Patna, AgriTech). Single-file web app, no build, mobile first.
-Ask in English or Hindi about pests/disease, irrigation, seeds, storage and selling. Live AI uses the free Pollinations text API. If the network or AI fails, a built-in Bihar crop knowledge base answers offline.
+# KisanMitra (PromptWars x Quad Patna, AgriTech Bihar)
+
+Live app: https://krish-159.github.io/promptwars-kisanmitra/
+
+The main page (index.html) is the open-source "Kisan Mitra AI" front end by Kishore2005-Tech, MIT licensed:
+https://github.com/Kishore2005-Tech/kisan-mitra-ai (LICENSE file kept in this repo, copyright belongs to the original author).
+
+Our own earlier build is kept as classic.html: a single-file Bihar farmer assistant with Open-Meteo live weather advisory, free AI answers (Pollinations) and an offline crop knowledge base.
